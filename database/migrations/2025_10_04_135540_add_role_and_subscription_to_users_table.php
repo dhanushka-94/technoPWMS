@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', ['super_admin', 'admin', 'user'])->default('user')->after('email');
+            $table->enum('subscription_plan', ['free', 'premium', 'business'])->default('free')->after('role');
+            $table->timestamp('trial_started_at')->nullable()->after('subscription_plan');
+            $table->timestamp('trial_ends_at')->nullable()->after('trial_started_at');
+            $table->timestamp('subscription_started_at')->nullable()->after('trial_ends_at');
+            $table->boolean('is_active')->default(true)->after('subscription_started_at');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn(['role', 'subscription_plan', 'trial_started_at', 'trial_ends_at', 'subscription_started_at', 'is_active']);
+        });
+    }
+};
